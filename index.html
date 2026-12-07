@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Never Stop Moving</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow: hidden;
+}
+
+#intro {
+    position: fixed;
+    inset: 0;
+    background: black;
+    overflow: hidden;
+}
+
+#story {
+    position: absolute;
+    top: 43%;
+    width: 100%;
+    padding: 20px;
+    text-align: center;
+    font-size: clamp(20px, 3vw, 32px);
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 1.5s;
+    z-index: 5;
+}
+
+#desert {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 42%;
+    background: #b68a51;
+    opacity: 0;
+    transition: opacity 2s;
+}
+
+#horizon {
+    position: absolute;
+    bottom: 42%;
+    height: 2px;
+    width: 100%;
+    background: #8f704c;
+}
+
+#train {
+    position: absolute;
+    bottom: 42%;
+    left: 0;
+    display: flex;
+    align-items: flex-end;
+    width: max-content;
+    transform: translateX(100vw);
+}
+
+.wagon {
+    width: 125px;
+    height: 85px;
+    background: #292929;
+    border: 3px solid #111;
+    position: relative;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+
+.wagon::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 10px;
+    width: 22px;
+    height: 23px;
+    background: #777;
+    border: 2px solid #111;
+}
+
+.wagon::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    right: 10px;
+    width: 22px;
+    height: 23px;
+    background: #777;
+    border: 2px solid #111;
+}
+
+.wheel {
+    position: absolute;
+    bottom: -13px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #111;
+    border: 3px solid #555;
+}
+
+.wheel.one { left: 15px; }
+.wheel.two { right: 15px; }
+
+#engine {
+    width: 170px;
+    height: 115px;
+    background: #171717;
+    border: 4px solid #080808;
+    position: relative;
+    flex-shrink: 0;
+}
+
+#engine::before {
+    content: "";
+    position: absolute;
+    width: 45px;
+    height: 55px;
+    background: #222;
+    top: -55px;
+    left: 40px;
+    border: 3px solid #080808;
+}
+
+#engine::after {
+    content: "";
+    position: absolute;
+    width: 45px;
+    height: 35px;
+    background: #333;
+    top: 15px;
+    right: 15px;
+}
+
+#smoke {
+    position: absolute;
+    top: -95px;
+    left: 45px;
+    font-size: 35px;
+    color: #777;
+    opacity: 0.7;
+}
+
+#menu {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    background: rgba(0,0,0,0.15);
+    z-index: 10;
+}
+
+button {
+    width: 230px;
+    padding: 16px;
+    background: white;
+    color: black;
+    border: none;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #bdbdbd;
+    transform: scale(1.04);
+}
+
+#title {
+    font-size: clamp(35px, 6vw, 65px);
+    font-weight: 900;
+    margin-bottom: 25px;
+}
+
+#fade {
+    position: absolute;
+    inset: 0;
+    background: black;
+    opacity: 1;
+    pointer-events: none;
+    z-index: 20;
+    transition: opacity 2s;
+}
+
+@media(max-width:600px) {
+    .wagon {
+        width: 90px;
+        height: 70px;
+    }
+
+    #engine {
+        width: 125px;
+        height: 95px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro">
+
+    <div id="story"></div>
+
+    <div id="desert">
+        <div id="horizon"></div>
+    </div>
+
+    <div id="train">
+        <div id="engine">
+            <div id="smoke">●</div>
+            <div class="wheel one"></div>
+            <div class="wheel two"></div>
+        </div>
+    </div>
+
+    <div id="menu">
+        <div id="title">NEVER STOP MOVING</div>
+        <button onclick="startGame()">START / CONTINUE</button>
+        <button onclick="playIntro()">RESET</button>
+    </div>
+
+    <div id="fade"></div>
+
+</div>
+
+<script>
+const story = document.getElementById("story");
+const train = document.getElementById("train");
+const desert = document.getElementById("desert");
+const menu = document.getElementById("menu");
+const fade = document.getElementById("fade");
+
+let trainPosition = 0;
+let trainSpeed = 0;
+let animationFrame;
+let introTimers = [];
+
+const wagonCount = 100;
+
+function createTrain() {
+    train.innerHTML = `
+        <div id="engine">
+            <div id="smoke">●</div>
+            <div class="wheel one"></div>
+            <div class="wheel two"></div>
+        </div>
+    `;
+
+    for (let i = 1; i <= wagonCount; i++) {
+        const wagon = document.createElement("div");
+        wagon.className = "wagon";
+
+        wagon.innerHTML = `
+            <div class="wheel one"></div>
+            <div class="wheel two"></div>
+        `;
+
+        train.appendChild(wagon);
+    }
+}
+
+function showStory(text, duration, callback) {
+    story.textContent = text;
+    story.style.opacity = 1;
+
+    const timer = setTimeout(() => {
+        story.style.opacity = 0;
+
+        const next = setTimeout(() => {
+            if (callback) callback();
+        }, 1500);
+
+        introTimers.push(next);
+    }, duration);
+
+    introTimers.push(timer);
+}
+
+function moveTrain() {
+    cancelAnimationFrame(animationFrame);
+
+    function animate() {
+        trainPosition -= trainSpeed;
+
+        const totalWidth = train.scrollWidth;
+        const screenWidth = window.innerWidth;
+
+        if (trainPosition < -totalWidth) {
+            trainPosition = screenWidth;
+        }
+
+        train.style.transform = `translateX(${trainPosition}px)`;
+
+        animationFrame = requestAnimationFrame(animate);
+    }
+
+    animate();
+}
+
+function playIntro() {
+    introTimers.forEach(clearTimeout);
+    introTimers = [];
+
+    cancelAnimationFrame(animationFrame);
+
+    menu.style.display = "none";
+    story.style.opacity = 0;
+    desert.style.opacity = 0;
+    fade.style.opacity = 1;
+
+    trainSpeed = 0;
+    trainPosition = window.innerWidth;
+
+    createTrain();
+
+    train.style.transform = `translateX(${trainPosition}px)`;
+
+    setTimeout(() => {
+        fade.style.opacity = 0;
+
+        showStory(
+            "In this town there is one rule...",
+            2500,
+            () => {
+                showStory(
+                    "And that is never stop moving.",
+                    3000,
+                    () => {
+                        desert.style.opacity = 1;
+                        trainSpeed = 1.5;
+                        moveTrain();
+
+                        showStory(
+                            "That's why we live in a train.",
+                            3000,
+                            () => {
+                                showStory(
+                                    "We are trying to find a civilization. For years now...",
+                                    4000,
+                                    () => {
+                                        showStory(
+                                            "The train's owner is MR. HOMES.",
+                                            3000,
+                                            () => {
+                                                showStory(
+                                                    "People learn by hopping from wagon to wagon before talking.",
+                                                    4500,
+                                                    () => {
+                                                        finishIntro();
+                                                    }
+                                                );
+                                            }
+                                        );
+                                    }
+                                );
+                            }
+                        );
+                    }
+                );
+            }
+        );
+    }, 1500);
+}
+
+function finishIntro() {
+    story.style.opacity = 0;
+
+    trainSpeed = 5;
+
+    menu.style.display = "flex";
+}
+
+function startGame() {
+    // GAME WILL BE ADDED HERE LATER
+    fade.style.opacity = 1;
+
+    setTimeout(() => {
+        // Future game section
+        console.log("Game starting...");
+    }, 2000);
+}
+
+playIntro();
+</script>
+
+</body>
+</html>
