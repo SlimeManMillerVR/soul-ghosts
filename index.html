@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Never Stop Moving</title>
+<title>NEVER STOP MOVING</title>
 
 <style>
 * {
@@ -17,7 +17,16 @@ body {
     color: white;
     font-family: Arial, Helvetica, sans-serif;
     overflow: hidden;
+    user-select: none;
 }
+
+button {
+    cursor: pointer;
+    font-weight: bold;
+    border: none;
+}
+
+/* INTRO */
 
 #intro {
     position: fixed;
@@ -77,27 +86,19 @@ body {
     flex-shrink: 0;
 }
 
-.wagon::before {
+.wagon::before,
+.wagon::after {
     content: "";
     position: absolute;
     top: 12px;
-    left: 10px;
     width: 22px;
     height: 23px;
     background: #777;
     border: 2px solid #111;
 }
 
-.wagon::after {
-    content: "";
-    position: absolute;
-    top: 12px;
-    right: 10px;
-    width: 22px;
-    height: 23px;
-    background: #777;
-    border: 2px solid #111;
-}
+.wagon::before { left: 10px; }
+.wagon::after { right: 10px; }
 
 .wheel {
     position: absolute;
@@ -148,7 +149,6 @@ body {
     left: 45px;
     font-size: 35px;
     color: #777;
-    opacity: 0.7;
 }
 
 #menu {
@@ -163,27 +163,35 @@ body {
     z-index: 10;
 }
 
-button {
-    width: 230px;
-    padding: 16px;
-    background: white;
-    color: black;
-    border: none;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-button:hover {
-    background: #bdbdbd;
-    transform: scale(1.04);
-}
-
 #title {
     font-size: clamp(35px, 6vw, 65px);
     font-weight: 900;
     margin-bottom: 25px;
+    text-align: center;
+}
+
+.menuButton {
+    width: 230px;
+    padding: 16px;
+    background: white;
+    color: black;
+    font-size: 18px;
+}
+
+.menuButton:hover {
+    background: #bbb;
+}
+
+#progressMessage {
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 16px;
+    opacity: 0;
+    transition: opacity .4s;
+    z-index: 15;
 }
 
 #fade {
@@ -196,21 +204,388 @@ button:hover {
     transition: opacity 2s;
 }
 
+/* GAME */
+
+#game {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #b58a55;
+    overflow: hidden;
+}
+
+#gameSky {
+    position: absolute;
+    inset: 0 0 42% 0;
+    background: linear-gradient(#7b9bad, #c3b9a0);
+}
+
+#gameDesert {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 42%;
+    background: #b68a51;
+}
+
+#gameGround {
+    position: absolute;
+    bottom: 40%;
+    width: 100%;
+    height: 12px;
+    background: #755536;
+}
+
+/* WAGONS */
+
+#gameTrain {
+    position: absolute;
+    bottom: 40%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    width: max-content;
+}
+
+.gameWagon {
+    width: min(75vw, 650px);
+    height: 235px;
+    background: #333;
+    border: 5px solid #171717;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.gameWagon .window {
+    position: absolute;
+    top: 35px;
+    width: 65px;
+    height: 65px;
+    background: #8299a0;
+    border: 5px solid #171717;
+}
+
+.gameWagon .window.left { left: 35px; }
+.gameWagon .window.right { right: 35px; }
+
+.gameWagon .door {
+    position: absolute;
+    right: 15px;
+    bottom: 0;
+    width: 55px;
+    height: 145px;
+    background: #211d1a;
+    border: 4px solid #111;
+}
+
+.gameWagon .door::after {
+    content: "";
+    position: absolute;
+    right: 7px;
+    top: 70px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: white;
+}
+
+.gameWagon .wagonNumber {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+/* BEDROOM */
+
+#bedroom {
+    position: absolute;
+    inset: 0;
+    background: #262626;
+    display: none;
+    z-index: 5;
+}
+
+#bedroomWall {
+    position: absolute;
+    inset: 0 0 28% 0;
+    background: #38332d;
+}
+
+#bedroomFloor {
+    position: absolute;
+    bottom: 0;
+    height: 28%;
+    width: 100%;
+    background: #59432f;
+    border-top: 7px solid #211c17;
+}
+
+#bed {
+    position: absolute;
+    width: 260px;
+    height: 105px;
+    bottom: 28%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #493d37;
+    border: 5px solid #171717;
+}
+
+#bedMattress {
+    position: absolute;
+    top: -30px;
+    left: 0;
+    width: 100%;
+    height: 40px;
+    background: #aaa39a;
+    border: 3px solid #222;
+}
+
+#pillow {
+    position: absolute;
+    left: 12px;
+    top: -26px;
+    width: 65px;
+    height: 25px;
+    background: #ddd;
+    border-radius: 5px;
+}
+
+#sleepingCharacter {
+    position: absolute;
+    left: 100px;
+    top: -58px;
+    width: 35px;
+    height: 55px;
+    background: #777;
+    border-radius: 5px;
+}
+
+#bedroomText {
+    position: absolute;
+    top: 12%;
+    width: 100%;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+#wakeText {
+    position: absolute;
+    bottom: 8%;
+    width: 100%;
+    text-align: center;
+    font-size: 16px;
+    color: #ddd;
+    animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .3; }
+}
+
+/* PLAYER */
+
+#player {
+    position: absolute;
+    width: 38px;
+    height: 76px;
+    background: #777;
+    border: 3px solid #333;
+    bottom: calc(40% + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: none;
+}
+
+#playerHead {
+    position: absolute;
+    width: 27px;
+    height: 27px;
+    background: #aaa;
+    border: 3px solid #333;
+    top: -27px;
+    left: 3px;
+}
+
+#playerLegs {
+    position: absolute;
+    bottom: -13px;
+    left: 2px;
+    width: 30px;
+    height: 12px;
+    background: #333;
+}
+
+/* LADDER */
+
+#ladder {
+    position: absolute;
+    bottom: calc(40% + 10px);
+    left: 76%;
+    width: 45px;
+    height: 155px;
+    z-index: 3;
+    display: block;
+}
+
+.ladderSide {
+    position: absolute;
+    width: 6px;
+    height: 100%;
+    background: #aaa;
+}
+
+.ladderSide.left { left: 4px; }
+.ladderSide.right { right: 4px; }
+
+.ladderStep {
+    position: absolute;
+    left: 4px;
+    width: 37px;
+    height: 5px;
+    background: #aaa;
+}
+
+#roof {
+    position: absolute;
+    bottom: calc(40% + 235px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(75vw, 650px);
+    height: 15px;
+    background: #171717;
+    z-index: 2;
+}
+
+/* GAME UI */
+
+#gameUI {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    display: none;
+}
+
+#controls {
+    position: absolute;
+    bottom: 25px;
+    left: 20px;
+    display: flex;
+    gap: 12px;
+    pointer-events: auto;
+}
+
+.controlButton {
+    width: 65px;
+    height: 65px;
+    background: rgba(20,20,20,.85);
+    color: white;
+    border: 2px solid #777;
+    font-size: 24px;
+    border-radius: 8px;
+    touch-action: none;
+}
+
+#actions {
+    position: absolute;
+    bottom: 25px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+.actionButton {
+    width: 100px;
+    height: 55px;
+    background: #eee;
+    color: black;
+    border: 2px solid #333;
+    font-size: 15px;
+    border-radius: 5px;
+}
+
+#notification {
+    position: absolute;
+    top: 15%;
+    width: 100%;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    text-shadow: 2px 2px black;
+    opacity: 0;
+    transition: opacity .3s;
+}
+
+#locationLabel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 17px;
+    font-weight: bold;
+    text-shadow: 2px 2px black;
+}
+
+#touchToWake {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: none;
+    background: rgba(0,0,0,.15);
+    cursor: pointer;
+}
+
+/* PHONE */
+
 @media(max-width:600px) {
-    .wagon {
-        width: 90px;
-        height: 70px;
+    .gameWagon {
+        height: 190px;
     }
 
-    #engine {
-        width: 125px;
-        height: 95px;
+    #roof {
+        bottom: calc(40% + 190px);
+    }
+
+    #ladder {
+        height: 130px;
+    }
+
+    .controlButton {
+        width: 55px;
+        height: 55px;
+    }
+
+    .actionButton {
+        width: 85px;
+        height: 50px;
+    }
+
+    #controls {
+        left: 10px;
+        bottom: 15px;
+        gap: 7px;
+    }
+
+    #actions {
+        right: 10px;
+        bottom: 15px;
     }
 }
 </style>
 </head>
 
 <body>
+
+<!-- INTRO -->
 
 <div id="intro">
 
@@ -228,29 +603,113 @@ button:hover {
         </div>
     </div>
 
+    <div id="progressMessage"></div>
+
     <div id="menu">
         <div id="title">NEVER STOP MOVING</div>
-        <button onclick="startGame()">START / CONTINUE</button>
-        <button onclick="playIntro()">RESET</button>
+        <button class="menuButton" onclick="startGame()">START / CONTINUE</button>
+        <button class="menuButton" onclick="playIntro(true)">RESET</button>
     </div>
 
     <div id="fade"></div>
 
 </div>
 
+<!-- GAME -->
+
+<div id="game">
+
+    <div id="gameSky"></div>
+    <div id="gameDesert"></div>
+    <div id="gameGround"></div>
+
+    <div id="gameTrain"></div>
+    <div id="roof"></div>
+
+    <div id="ladder">
+        <div class="ladderSide left"></div>
+        <div class="ladderSide right"></div>
+    </div>
+
+    <div id="bedroom">
+        <div id="bedroomWall"></div>
+        <div id="bedroomFloor"></div>
+        <div id="bedroomText">WAGON 75</div>
+
+        <div id="bed">
+            <div id="bedMattress"></div>
+            <div id="pillow"></div>
+            <div id="sleepingCharacter"></div>
+        </div>
+
+        <div id="wakeText">TAP ANYWHERE TO WAKE UP</div>
+    </div>
+
+    <div id="player">
+        <div id="playerHead"></div>
+        <div id="playerLegs"></div>
+    </div>
+
+    <div id="touchToWake"></div>
+
+    <div id="gameUI">
+        <div id="locationLabel">WAGON 75</div>
+        <div id="notification"></div>
+
+        <div id="controls">
+            <button class="controlButton" id="leftBtn">←</button>
+            <button class="controlButton" id="rightBtn">→</button>
+        </div>
+
+        <div id="actions">
+            <button class="actionButton" id="jumpBtn">JUMP</button>
+            <button class="actionButton" id="climbBtn">CLIMB</button>
+        </div>
+    </div>
+
+</div>
+
 <script>
+
+/* VARIABLES */
+
+const intro = document.getElementById("intro");
 const story = document.getElementById("story");
 const train = document.getElementById("train");
 const desert = document.getElementById("desert");
 const menu = document.getElementById("menu");
 const fade = document.getElementById("fade");
 
+const game = document.getElementById("game");
+const gameTrain = document.getElementById("gameTrain");
+const bedroom = document.getElementById("bedroom");
+const player = document.getElementById("player");
+const gameUI = document.getElementById("gameUI");
+const touchToWake = document.getElementById("touchToWake");
+const ladder = document.getElementById("ladder");
+const roof = document.getElementById("roof");
+
+let introTimers = [];
+let animationFrame;
+
 let trainPosition = 0;
 let trainSpeed = 0;
-let animationFrame;
-let introTimers = [];
 
-const wagonCount = 100;
+let playing = false;
+let awake = false;
+let outside = false;
+let onRoof = false;
+
+let playerX = 50;
+let playerY = 0;
+let jumping = false;
+
+let leftPressed = false;
+let rightPressed = false;
+
+let notificationTimer;
+
+/* INTRO TRAIN */
 
 function createTrain() {
     train.innerHTML = `
@@ -261,15 +720,9 @@ function createTrain() {
         </div>
     `;
 
-    for (let i = 1; i <= wagonCount; i++) {
+    for (let i = 1; i <= 100; i++) {
         const wagon = document.createElement("div");
         wagon.className = "wagon";
-
-        wagon.innerHTML = `
-            <div class="wheel one"></div>
-            <div class="wheel two"></div>
-        `;
-
         train.appendChild(wagon);
     }
 }
@@ -286,22 +739,20 @@ function showStory(text, duration, callback) {
         }, 1500);
 
         introTimers.push(next);
+
     }, duration);
 
     introTimers.push(timer);
 }
 
-function moveTrain() {
+function moveIntroTrain() {
     cancelAnimationFrame(animationFrame);
 
     function animate() {
         trainPosition -= trainSpeed;
 
-        const totalWidth = train.scrollWidth;
-        const screenWidth = window.innerWidth;
-
-        if (trainPosition < -totalWidth) {
-            trainPosition = screenWidth;
+        if (trainPosition < -train.scrollWidth) {
+            trainPosition = window.innerWidth;
         }
 
         train.style.transform = `translateX(${trainPosition}px)`;
@@ -312,23 +763,51 @@ function moveTrain() {
     animate();
 }
 
-function playIntro() {
+function finishIntro() {
+    story.style.opacity = 0;
+    trainSpeed = 5;
+    menu.style.display = "flex";
+}
+
+/* RESET */
+
+function playIntro(showMessage = false) {
+
     introTimers.forEach(clearTimeout);
     introTimers = [];
 
     cancelAnimationFrame(animationFrame);
 
+    game.style.display = "none";
+    intro.style.display = "block";
+
     menu.style.display = "none";
     story.style.opacity = 0;
     desert.style.opacity = 0;
-    fade.style.opacity = 1;
 
     trainSpeed = 0;
     trainPosition = window.innerWidth;
 
+    playing = false;
+    awake = false;
+    outside = false;
+    onRoof = false;
+
+    leftPressed = false;
+    rightPressed = false;
+
     createTrain();
 
     train.style.transform = `translateX(${trainPosition}px)`;
+
+    const message = document.getElementById("progressMessage");
+
+    if (showMessage) {
+        message.textContent = "Progress restarted.";
+        message.style.opacity = 1;
+    } else {
+        message.style.opacity = 0;
+    }
 
     setTimeout(() => {
         fade.style.opacity = 0;
@@ -343,7 +822,7 @@ function playIntro() {
                     () => {
                         desert.style.opacity = 1;
                         trainSpeed = 1.5;
-                        moveTrain();
+                        moveIntroTrain();
 
                         showStory(
                             "That's why we live in a train.",
@@ -374,28 +853,410 @@ function playIntro() {
                 );
             }
         );
+
     }, 1500);
 }
 
-function finishIntro() {
-    story.style.opacity = 0;
+/* CHOO CHOO SOUND */
 
-    trainSpeed = 5;
+function playTrainSound() {
 
-    menu.style.display = "flex";
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContext) return;
+
+    const audio = new AudioContext();
+
+    function whistle() {
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+
+        oscillator.type = "sawtooth";
+
+        oscillator.frequency.setValueAtTime(420, audio.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(
+            240,
+            audio.currentTime + 1.1
+        );
+
+        gain.gain.setValueAtTime(0.0001, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.08,
+            audio.currentTime + 0.1
+        );
+        gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            audio.currentTime + 1.3
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+
+        oscillator.start();
+        oscillator.stop(audio.currentTime + 1.3);
+    }
+
+    whistle();
+
+    setTimeout(whistle, 650);
+
+    setTimeout(() => {
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+
+        oscillator.type = "triangle";
+        oscillator.frequency.value = 90;
+
+        gain.gain.value = 0.12;
+
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+
+        oscillator.start();
+        oscillator.stop(audio.currentTime + 1.5);
+
+    }, 1300);
 }
 
+/* START GAME */
+
 function startGame() {
-    // GAME WILL BE ADDED HERE LATER
+
+    if (playing) return;
+
+    playing = true;
+
+    playTrainSound();
+
     fade.style.opacity = 1;
 
     setTimeout(() => {
-        // Future game section
-        console.log("Game starting...");
+
+        intro.style.display = "none";
+        game.style.display = "block";
+
+        setupGame();
+
+        bedroom.style.display = "block";
+        touchToWake.style.display = "block";
+
+        fade.style.opacity = 0;
+
     }, 2000);
 }
 
+/* GAME SETUP */
+
+function setupGame() {
+
+    gameTrain.innerHTML = "";
+
+    for (let i = 1; i <= 100; i++) {
+
+        const wagon = document.createElement("div");
+        wagon.className = "gameWagon";
+
+        wagon.innerHTML = `
+            <div class="wagonNumber">WAGON ${i}</div>
+            <div class="window left"></div>
+            <div class="window right"></div>
+            <div class="door"></div>
+        `;
+
+        gameTrain.appendChild(wagon);
+    }
+
+    playerX = 50;
+    playerY = 0;
+
+    awake = false;
+    outside = false;
+    onRoof = false;
+
+    player.style.display = "none";
+    gameUI.style.display = "none";
+}
+
+/* WAKE UP AND EXIT */
+
+function wakeUp() {
+
+    if (awake) return;
+
+    awake = true;
+
+    bedroom.style.display = "none";
+    touchToWake.style.display = "none";
+
+    player.style.display = "block";
+    gameUI.style.display = "block";
+
+    outside = false;
+
+    showNotification("YOU WOKE UP");
+
+    setTimeout(() => {
+        outside = true;
+        playerX = 48;
+        updatePlayer();
+        showNotification("WAGON 75");
+    }, 1200);
+}
+
+touchToWake.addEventListener("pointerdown", wakeUp);
+
+/* NOTIFICATIONS */
+
+function showNotification(text) {
+
+    const notification = document.getElementById("notification");
+
+    notification.textContent = text;
+    notification.style.opacity = 1;
+
+    clearTimeout(notificationTimer);
+
+    notificationTimer = setTimeout(() => {
+        notification.style.opacity = 0;
+    }, 1800);
+}
+
+/* PLAYER MOVEMENT */
+
+function updatePlayer() {
+
+    const wagonWidth = 650;
+    const actualWidth = gameTrain.children[74].getBoundingClientRect().width;
+
+    if (playerX < 0) {
+        playerX = 0;
+        showNotification("COMING SOON");
+    }
+
+    if (playerX > 100) {
+        playerX = 100;
+        showNotification("COMING SOON");
+    }
+
+    const left = (window.innerWidth - actualWidth) / 2;
+    const playerPosition = left + actualWidth * playerX / 100;
+
+    player.style.left = playerPosition + "px";
+    player.style.transform = "translateX(-50%)";
+
+    if (onRoof) {
+        player.style.bottom = `calc(40% + ${getWagonHeight() + 15 + playerY}px)`;
+    } else {
+        player.style.bottom = `calc(40% + 12px + ${playerY}px)`;
+    }
+}
+
+function getWagonHeight() {
+    return gameTrain.children[74].getBoundingClientRect().height;
+}
+
+function move(direction) {
+
+    if (!outside || !awake) return;
+
+    if (onRoof) {
+
+        if (direction === "left" && playerX > 0) {
+            playerX -= 1.5;
+        }
+
+        if (direction === "right" && playerX < 100) {
+            playerX += 1.5;
+        }
+
+    } else {
+
+        if (direction === "left") {
+            if (playerX <= 0) {
+                showNotification("COMING SOON");
+                return;
+            }
+            playerX -= 2;
+        }
+
+        if (direction === "right") {
+            if (playerX >= 100) {
+                showNotification("COMING SOON");
+                return;
+            }
+            playerX += 2;
+        }
+    }
+
+    updatePlayer();
+}
+
+/* KEYBOARD */
+
+document.addEventListener("keydown", (e) => {
+
+    if (!outside) return;
+
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+        leftPressed = true;
+    }
+
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+        rightPressed = true;
+    }
+
+    if (e.key === " " || e.key === "ArrowUp") {
+        e.preventDefault();
+        jump();
+    }
+
+    if (e.key.toLowerCase() === "e") {
+        climb();
+    }
+});
+
+document.addEventListener("keyup", (e) => {
+
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+        leftPressed = false;
+    }
+
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+        rightPressed = false;
+    }
+});
+
+/* TOUCH BUTTONS */
+
+function holdButton(button, direction) {
+
+    button.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+
+        if (direction === "left") leftPressed = true;
+        if (direction === "right") rightPressed = true;
+    });
+
+    button.addEventListener("pointerup", () => {
+        if (direction === "left") leftPressed = false;
+        if (direction === "right") rightPressed = false;
+    });
+
+    button.addEventListener("pointerleave", () => {
+        if (direction === "left") leftPressed = false;
+        if (direction === "right") rightPressed = false;
+    });
+
+    button.addEventListener("pointercancel", () => {
+        if (direction === "left") leftPressed = false;
+        if (direction === "right") rightPressed = false;
+    });
+}
+
+holdButton(document.getElementById("leftBtn"), "left");
+holdButton(document.getElementById("rightBtn"), "right");
+
+/* MOVEMENT LOOP */
+
+function movementLoop() {
+
+    if (outside && awake) {
+
+        if (leftPressed) move("left");
+        if (rightPressed) move("right");
+    }
+
+    requestAnimationFrame(movementLoop);
+}
+
+movementLoop();
+
+/* JUMP */
+
+function jump() {
+
+    if (!outside || jumping) return;
+
+    jumping = true;
+
+    const startingY = playerY;
+    const duration = 550;
+    const start = performance.now();
+
+    function animateJump(now) {
+
+        const progress = Math.min((now - start) / duration, 1);
+
+        playerY = startingY + Math.sin(progress * Math.PI) * 90;
+
+        updatePlayer();
+
+        if (progress < 1) {
+            requestAnimationFrame(animateJump);
+        } else {
+            playerY = startingY;
+            jumping = false;
+            updatePlayer();
+        }
+    }
+
+    requestAnimationFrame(animateJump);
+}
+
+document.getElementById("jumpBtn").addEventListener("click", jump);
+
+/* CLIMB */
+
+function climb() {
+
+    if (!outside || jumping) return;
+
+    // Ladder is near the right side of WAGON 75.
+
+    if (Math.abs(playerX - 76) > 13) {
+        showNotification("NO LADDERS NEARBY");
+        return;
+    }
+
+    if (!onRoof) {
+
+        onRoof = true;
+        playerY = 0;
+
+        player.style.zIndex = 6;
+
+        showNotification("CLIMBING UP");
+
+        setTimeout(() => {
+            updatePlayer();
+            showNotification("WAGON 75 - ROOF");
+        }, 400);
+
+    } else {
+
+        onRoof = false;
+        playerY = 0;
+
+        player.style.zIndex = 4;
+
+        updatePlayer();
+
+        showNotification("CLIMBING DOWN");
+    }
+}
+
+document.getElementById("climbBtn").addEventListener("click", climb);
+
+/* RESIZE */
+
+window.addEventListener("resize", () => {
+    if (outside) updatePlayer();
+});
+
+/* START INTRO */
+
 playIntro();
+
 </script>
 
 </body>
